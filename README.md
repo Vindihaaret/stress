@@ -107,8 +107,9 @@ same way. Afterwards it offers to delete the build files in `target/`.
 
 ### Update
 
-Stress looks for a new release on GitHub once a month (turn it off under **Preferences → General →
-Updates**), and you can check yourself with **Menu → Check for Updates …**. When there is a new version
+Stress looks for a new release on GitHub every month, week or day – your choice under **Preferences →
+General → Updates**, where it can also be turned off – and can check each time it starts if you turn on
+**Check when Stress starts** (off by default). You can also check yourself with **Menu → Check for Updates …**. When there is a new version
 you see what is new and can choose **Update Now**: Stress downloads the ready-made program, checks its
 checksum and version, and installs it into `~/.local` – no password needed. On other processors it
 downloads the source code and builds it instead, and deletes the build files afterwards. Restart Stress

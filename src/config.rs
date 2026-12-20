@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 pub const CPU_LIMIT_RANGE: (f64, f64) = (60.0, 105.0);
 pub const GPU_LIMIT_RANGE: (f64, f64) = (60.0, 100.0);
 pub const MAX_MINUTES_RANGE: (f64, f64) = (1.0, 240.0);
+/// The intervals offered for automatic update checks, in days.
+pub const UPDATE_INTERVALS: [u32; 3] = [1, 7, 30];
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
@@ -43,8 +45,12 @@ pub struct Config {
     /// Closing the window keeps Stress in the status icon instead of quitting,
     /// and a running test carries on.
     pub close_to_tray: bool,
-    /// Look for a new release on GitHub once a month.
+    /// Look for a new release on GitHub every `update_interval_days`.
     pub auto_update_check: bool,
+    /// Days between automatic checks: 1, 7 or 30.
+    pub update_interval_days: u32,
+    /// Also look for a new release each time Stress starts.
+    pub check_on_start: bool,
     /// Unix time of the last successful update check.
     pub last_update_check: i64,
     /// A release tag the user chose to skip.
@@ -80,6 +86,8 @@ impl Default for Config {
             claude_control: false,
             close_to_tray: false,
             auto_update_check: true,
+            update_interval_days: 30,
+            check_on_start: false,
             last_update_check: 0,
             skipped_version: None,
             debug: false,
@@ -102,6 +110,9 @@ impl Config {
         config.max_minutes = config.max_minutes.clamp(MAX_MINUTES_RANGE.0, MAX_MINUTES_RANGE.1);
         config.cpu_load = config.cpu_load.min(100);
         config.gpu_load = config.gpu_load.min(100);
+        if !UPDATE_INTERVALS.contains(&config.update_interval_days) {
+            config.update_interval_days = 30;
+        }
         config
     }
 

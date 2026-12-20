@@ -1,5 +1,6 @@
-//! Updates from GitHub, like Vifte: an automatic check once a month (can be
-//! turned off) and a manual one. A new release is downloaded as source, built
+//! Updates from GitHub, like Vifte: an automatic check every day, week or
+//! month (the user's choice, can be turned off), optionally one each time
+//! Stress starts, and a manual one. A new release is downloaded as source, built
 //! with its own install.sh and installed into ~/.local – no root needed.
 //!
 //! The check uses GitHub's public API through `curl`; nothing about the user
@@ -14,13 +15,16 @@ use gtk::{gio, glib};
 use serde_json::Value;
 
 use super::{App, CURRENT};
+use crate::config::UPDATE_INTERVALS;
 use crate::i18n::{tr, trf};
 
 const REPO: &str = "Vindihaaret/stress";
-const CHECK_INTERVAL_SECS: i64 = 30 * 24 * 3600;
+/// The check at start waits a little, so the window is up and the network too.
+const START_CHECK_DELAY: Duration = Duration::from_secs(10);
 /// The network may not be up right after login.
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
-const RECHECK_EVERY: Duration = Duration::from_secs(6 * 3600);
+/// How often Stress looks whether an automatic check is due.
+const RECHECK_EVERY: Duration = Duration::from_secs(3600);
 
 /// Downloads a release and installs it with its install.sh. On x86_64 that is
 /// the ready-made program the release workflow attaches, checked against its
@@ -166,7 +170,8 @@ fn fetch_latest(done: impl FnOnce(Result<Release, String>) + 'static) {
     });
 }
 
-/// Starts the monthly background check and the notification action.
+/// Starts the check at start (when chosen), the regular background check and
+/// the notification action.
 pub fn start_auto_checks(application: &adw::Application) {
     let show = gio::ActionEntry::builder("show-update")
         .activate(|_: &adw::Application, _, _| {
@@ -179,14 +184,27 @@ pub fn start_auto_checks(application: &adw::Application) {
         .build();
     application.add_action_entries([show]);
 
+    // Screenshot and test runs stay off the network.
+    if std::env::var_os("STRESS_SCREENSHOT").is_some() {
+        return;
+    }
+    glib::timeout_add_local_once(START_CHECK_DELAY, || {
+        if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
+            if app.config.borrow().check_on_start {
+                dlog!("Update check at start");
+                app.check_for_updates(false);
+            }
+        }
+    });
     glib::timeout_add_local_once(FIRST_CHECK_DELAY, auto_tick);
 }
 
 fn auto_tick() {
     if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
         let config = app.config.borrow();
+        let interval = i64::from(config.update_interval_days) * 24 * 3600;
         let due = config.auto_update_check
-            && glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0) - config.last_update_check >= CHECK_INTERVAL_SECS;
+            && glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0) - config.last_update_check >= interval;
         drop(config);
         if due {
             app.check_for_updates(false);
@@ -435,10 +453,23 @@ impl App {
     /// The "Updates" group in Preferences → General.
     pub(super) fn update_preferences_group(self: &Rc<Self>) -> adw::PreferencesGroup {
         let group = adw::PreferencesGroup::builder().title(tr("Updates")).build();
+        let on_start = adw::SwitchRow::builder()
+            .title(tr("Check when Stress starts"))
+            .subtitle(tr("Looks on GitHub each time Stress is opened"))
+            .active(self.config.borrow().check_on_start)
+            .build();
         let auto = adw::SwitchRow::builder()
             .title(tr("Check for updates automatically"))
-            .subtitle(tr("Once a month, from GitHub"))
+            .subtitle(tr("Regularly while Stress runs, from GitHub"))
             .active(self.config.borrow().auto_update_check)
+            .build();
+        let labels = [tr("Every day"), tr("Every week"), tr("Every month")];
+        let days = self.config.borrow().update_interval_days;
+        let interval = adw::ComboRow::builder()
+            .title(tr("How often"))
+            .model(&gtk::StringList::new(&labels))
+            .selected(UPDATE_INTERVALS.iter().position(|d| *d == days).unwrap_or(2) as u32)
+            .sensitive(self.config.borrow().auto_update_check)
             .build();
         let last = self.config.borrow().last_update_check;
         let when = (last > 0)
@@ -452,13 +483,29 @@ impl App {
             .build();
         let check = gtk::Button::builder().label(tr("Check")).valign(gtk::Align::Center).build();
         now.add_suffix(&check);
+        group.add(&on_start);
         group.add(&auto);
+        group.add(&interval);
         group.add(&now);
 
         let weak = Rc::downgrade(self);
+        on_start.connect_active_notify(move |row| {
+            let Some(app) = weak.upgrade() else { return };
+            app.config.borrow_mut().check_on_start = row.is_active();
+            app.config.borrow().save();
+        });
+        let weak = Rc::downgrade(self);
+        let interval_row = interval.clone();
         auto.connect_active_notify(move |row| {
             let Some(app) = weak.upgrade() else { return };
             app.config.borrow_mut().auto_update_check = row.is_active();
+            app.config.borrow().save();
+            interval_row.set_sensitive(row.is_active());
+        });
+        let weak = Rc::downgrade(self);
+        interval.connect_selected_notify(move |row| {
+            let Some(app) = weak.upgrade() else { return };
+            app.config.borrow_mut().update_interval_days = UPDATE_INTERVALS.get(row.selected() as usize).copied().unwrap_or(30);
             app.config.borrow().save();
         });
         let weak = Rc::downgrade(self);

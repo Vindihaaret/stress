@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Stress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 19:14+0100\n"
+"POT-Creation-Date: 2026-12-20 13:11+0100\n"
 "PO-Revision-Date: 2026-10-29 18:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -410,7 +410,7 @@ msgstr ""
 "Hovedkort, minne, disker og vifter: det strømforsyningen leverer, minus "
 "prosessor og skjermkort."
 
-#: src/ui.rs:407 src/ui/update.rs:334
+#: src/ui.rs:407 src/ui/update.rs:352
 msgid "Details"
 msgstr "Detaljer"
 
@@ -765,7 +765,7 @@ msgstr "Stress er fjernet. Vinduet lukkes nå."
 msgid "Uninstalled"
 msgstr "Avinstallert"
 
-#: src/ui.rs:1520 src/ui/update.rs:347
+#: src/ui.rs:1520 src/ui/update.rs:365
 msgid "Close"
 msgstr "Lukk"
 
@@ -861,7 +861,7 @@ msgstr "Testen stoppet"
 msgid "Choose a load and press Start"
 msgstr "Velg last og trykk Start"
 
-#: src/ui/test.rs:299 src/ui/update.rs:318
+#: src/ui/test.rs:299 src/ui/update.rs:336
 msgid "Starting…"
 msgstr "Starter …"
 
@@ -917,39 +917,39 @@ msgstr ""
 msgid "Custom"
 msgstr "Egendefinert"
 
-#: src/ui/update.rs:213
+#: src/ui/update.rs:231
 msgid "Could not check for updates"
 msgstr "Kunne ikke se etter oppdateringer"
 
-#: src/ui/update.rs:213 src/ui/update.rs:362
+#: src/ui/update.rs:231 src/ui/update.rs:380
 msgid "Error: {}"
 msgstr "Feil: {}"
 
-#: src/ui/update.rs:227
+#: src/ui/update.rs:245
 msgid "Stress is up to date"
 msgstr "Stress er oppdatert"
 
-#: src/ui/update.rs:228
+#: src/ui/update.rs:246
 msgid "You have the newest version ({})."
 msgstr "Du har den nyeste versjonen ({})."
 
-#: src/ui/update.rs:241 src/ui/update.rs:262
+#: src/ui/update.rs:259 src/ui/update.rs:280
 msgid "Stress {} is available"
 msgstr "Stress {} er tilgjengelig"
 
-#: src/ui/update.rs:242
+#: src/ui/update.rs:260
 msgid "Click to see what is new and update."
 msgstr "Klikk for å se hva som er nytt og oppdatere."
 
-#: src/ui/update.rs:251
+#: src/ui/update.rs:269
 msgid "OK"
 msgstr "OK"
 
-#: src/ui/update.rs:257
+#: src/ui/update.rs:275
 msgid "You have version {}."
 msgstr "Du har versjon {}."
 
-#: src/ui/update.rs:260
+#: src/ui/update.rs:278
 msgid ""
 "Stress runs from a source folder. Update it with “git pull” and run "
 "install.sh."
@@ -957,27 +957,27 @@ msgstr ""
 "Stress kjører fra en kildekodemappe. Oppdater med «git pull» og kjør "
 "install.sh."
 
-#: src/ui/update.rs:284
+#: src/ui/update.rs:302
 msgid "Skip This Version"
 msgstr "Hopp over denne versjonen"
 
-#: src/ui/update.rs:285 src/ui/update.rs:406
+#: src/ui/update.rs:303 src/ui/update.rs:424
 msgid "Later"
 msgstr "Senere"
 
-#: src/ui/update.rs:287
+#: src/ui/update.rs:305
 msgid "Update Now"
 msgstr "Oppdater nå"
 
-#: src/ui/update.rs:291
+#: src/ui/update.rs:309
 msgid "Open GitHub"
 msgstr "Åpne GitHub"
 
-#: src/ui/update.rs:313
+#: src/ui/update.rs:331
 msgid "Updating to Stress {}"
 msgstr "Oppdaterer til Stress {}"
 
-#: src/ui/update.rs:314
+#: src/ui/update.rs:332
 msgid ""
 "Downloading and installing the new version. If it has to be built on this "
 "computer, this takes a few minutes."
@@ -985,50 +985,74 @@ msgstr ""
 "Laster ned og installerer den nye versjonen. Hvis den må bygges på denne "
 "maskinen, tar det noen minutter."
 
-#: src/ui/update.rs:362 src/ui/update.rs:394
+#: src/ui/update.rs:380 src/ui/update.rs:412
 msgid "The update failed"
 msgstr "Oppdateringen feilet"
 
-#: src/ui/update.rs:395
+#: src/ui/update.rs:413
 msgid "Stress was not changed. See the details below."
 msgstr "Stress ble ikke endret. Se detaljene under."
 
-#: src/ui/update.rs:403
+#: src/ui/update.rs:421
 msgid "Stress {} is installed"
 msgstr "Stress {} er installert"
 
-#: src/ui/update.rs:404
+#: src/ui/update.rs:422
 msgid "Restart Stress to use the new version."
 msgstr "Start Stress på nytt for å bruke den nye versjonen."
 
-#: src/ui/update.rs:406
+#: src/ui/update.rs:424
 msgid "Restart Now"
 msgstr "Start på nytt nå"
 
-#: src/ui/update.rs:437
+#: src/ui/update.rs:455
 msgid "Updates"
 msgstr "Oppdateringer"
 
-#: src/ui/update.rs:439
+#: src/ui/update.rs:457
+msgid "Check when Stress starts"
+msgstr "Se etter når Stress starter"
+
+#: src/ui/update.rs:458
+msgid "Looks on GitHub each time Stress is opened"
+msgstr "Sjekker GitHub hver gang Stress åpnes"
+
+#: src/ui/update.rs:462
 msgid "Check for updates automatically"
 msgstr "Se etter oppdateringer automatisk"
 
-#: src/ui/update.rs:440
-msgid "Once a month, from GitHub"
-msgstr "Én gang i måneden, fra GitHub"
+#: src/ui/update.rs:463
+msgid "Regularly while Stress runs, from GitHub"
+msgstr "Jevnlig mens Stress kjører, fra GitHub"
 
-#: src/ui/update.rs:448
+#: src/ui/update.rs:466
+msgid "Every day"
+msgstr "Hver dag"
+
+#: src/ui/update.rs:466
+msgid "Every week"
+msgstr "Hver uke"
+
+#: src/ui/update.rs:466
+msgid "Every month"
+msgstr "Hver måned"
+
+#: src/ui/update.rs:469
+msgid "How often"
+msgstr "Hvor ofte"
+
+#: src/ui/update.rs:479
 msgid "never"
 msgstr "aldri"
 
-#: src/ui/update.rs:450
+#: src/ui/update.rs:481
 msgid "Check for updates now"
 msgstr "Se etter oppdateringer nå"
 
-#: src/ui/update.rs:451
+#: src/ui/update.rs:482
 msgid "Version {} · last checked: {}"
 msgstr "Versjon {} · sist sjekket: {}"
 
-#: src/ui/update.rs:453
+#: src/ui/update.rs:484
 msgid "Check"
 msgstr "Sjekk"
