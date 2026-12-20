@@ -15,7 +15,7 @@ use gtk::{gio, glib};
 use serde_json::Value;
 
 use super::{App, CURRENT};
-use crate::config::UPDATE_INTERVALS;
+use crate::config::{Config, Notified, UPDATE_INTERVALS};
 use crate::i18n::{tr, trf};
 
 const REPO: &str = "Vindihaaret/stress";
@@ -25,6 +25,11 @@ const START_CHECK_DELAY: Duration = Duration::from_secs(10);
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
 /// How often Stress looks whether an automatic check is due.
 const RECHECK_EVERY: Duration = Duration::from_secs(3600);
+/// A failed automatic check is tried again after these many seconds (the
+/// network is often not up yet at login), then not before the next due check.
+const RETRY_AFTER: [u64; 3] = [120, 600, 1800];
+/// How long "Later" holds when the regular automatic check is turned off.
+const REMIND_DAYS_WHEN_OFF: u32 = 7;
 
 /// Downloads a release and installs it with its install.sh. On x86_64 that is
 /// the ready-made program the release workflow attaches, checked against its
@@ -81,6 +86,70 @@ thread_local! {
     /// The newest release found, for the notification's "show" action.
     static LATEST: RefCell<Option<Release>> = const { RefCell::new(None) };
     static CHECKING: Cell<bool> = const { Cell::new(false) };
+    /// Automatic checks that failed in a row.
+    static FAILURES: Cell<u32> = const { Cell::new(0) };
+}
+
+/// The seconds to wait before trying again after `failures` automatic checks
+/// in a row have failed, or `None` when it is time to give up.
+fn retry_delay(failures: u32) -> Option<u64> {
+    let index = usize::try_from(failures.checked_sub(1)?).ok()?;
+    RETRY_AFTER.get(index).copied()
+}
+
+/// Whether an automatic check should tell the user about `tag`: always for a
+/// release not shown before, otherwise once `days` have passed since then. A
+/// missing or impossible time counts as never shown.
+fn should_remind(tag: &str, notified: Option<&Notified>, now: i64, days: u32) -> bool {
+    match notified {
+        Some(n) if n.tag == tag && n.at > 0 && n.at <= now => now - n.at >= i64::from(days) * 86_400,
+        _ => true,
+    }
+}
+
+/// What a check found.
+enum Found {
+    Failed,
+    Newest { tag: String, newer: bool },
+}
+
+#[derive(Debug, PartialEq)]
+enum Action {
+    Nothing,
+    ShowError,
+    UpToDate,
+    RetryIn(u64),
+    Offer,
+}
+
+/// Decides what to do after a check, without any window: counts failures,
+/// stamps the check and records what the user is told about in `config`.
+/// The caller saves the config and carries out the action.
+fn after_check(found: Found, manual: bool, failures: &mut u32, config: &mut Config, now: i64) -> Action {
+    let (tag, newer) = match found {
+        Found::Failed if manual => return Action::ShowError,
+        Found::Failed => {
+            *failures += 1;
+            return retry_delay(*failures).map_or(Action::Nothing, Action::RetryIn);
+        }
+        Found::Newest { tag, newer } => (tag, newer),
+    };
+    *failures = 0;
+    config.last_update_check = now;
+    if !newer {
+        return if manual { Action::UpToDate } else { Action::Nothing };
+    }
+    if !manual {
+        if config.skipped_version.as_deref() == Some(tag.as_str()) {
+            return Action::Nothing;
+        }
+        let days = if config.auto_update_check { config.update_interval_days } else { REMIND_DAYS_WHEN_OFF };
+        if !should_remind(&tag, config.update_notified.as_ref(), now, days) {
+            return Action::Nothing;
+        }
+    }
+    config.update_notified = Some(Notified { tag, at: now });
+    Action::Offer
 }
 
 fn parse_version(text: &str) -> Option<(u32, u32, u32)> {
@@ -222,44 +291,64 @@ impl App {
         fetch_latest(move |result| {
             CHECKING.with(|c| c.set(false));
             let Some(app) = weak.upgrade() else { return };
-            let release = match result {
-                Ok(release) => release,
+            let found = match &result {
+                Ok(release) => {
+                    dlog!("Update check: newest release is {} (this is {})", release.tag, env!("CARGO_PKG_VERSION"));
+                    Found::Newest { tag: release.tag.clone(), newer: is_newer(&release.tag) }
+                }
                 Err(err) => {
                     eprintln!("update check failed: {err}");
                     dlog!("Update check failed: {err}");
-                    if manual {
-                        app.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
-                    }
-                    return;
+                    Found::Failed
                 }
             };
-            dlog!("Update check: newest release is {} (this is {})", release.tag, env!("CARGO_PKG_VERSION"));
-            {
+            let now = glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0);
+            let mut failures = FAILURES.with(Cell::get);
+            let action = {
                 let mut config = app.config.borrow_mut();
-                config.last_update_check = glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0);
-                config.save();
-            }
-            if !is_newer(&release.tag) {
-                if manual {
-                    app.update_message(
-                        tr("Stress is up to date"),
-                        &trf("You have the newest version ({}).", &[&env!("CARGO_PKG_VERSION")]),
-                    );
+                let action = after_check(found, manual, &mut failures, &mut config, now);
+                if result.is_ok() {
+                    config.save();
                 }
-                return;
-            }
-            LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
-            let skipped = app.config.borrow().skipped_version.as_deref() == Some(release.tag.as_str());
-            if !manual && skipped {
-                return;
-            }
-            if manual || app.window.is_visible() {
-                app.show_update_dialog(release);
-            } else if let Some(application) = app.window.application() {
-                let notification = gio::Notification::new(&trf("Stress {} is available", &[&release.version]));
-                notification.set_body(Some(tr("Click to see what is new and update.")));
-                notification.set_default_action("app.show-update");
-                application.send_notification(Some("update"), &notification);
+                action
+            };
+            FAILURES.with(|f| f.set(failures));
+            match (action, result) {
+                (Action::ShowError, Err(err)) => {
+                    app.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
+                }
+                (Action::RetryIn(seconds), _) => {
+                    dlog!("Update check failed, retry {failures} in {seconds} s");
+                    glib::timeout_add_local_once(Duration::from_secs(seconds), || {
+                        // Not when another check has succeeded in the meantime.
+                        if FAILURES.with(Cell::get) == 0 {
+                            return;
+                        }
+                        if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
+                            app.check_for_updates(false);
+                        }
+                    });
+                }
+                (Action::UpToDate, _) => app.update_message(
+                    tr("Stress is up to date"),
+                    &trf("You have the newest version ({}).", &[&env!("CARGO_PKG_VERSION")]),
+                ),
+                (Action::Offer, Ok(release)) => {
+                    dlog!("Telling the user about {}", release.tag);
+                    LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
+                    if manual || app.window.is_visible() {
+                        app.show_update_dialog(release);
+                    } else if let Some(application) = app.window.application() {
+                        let notification = gio::Notification::new(&trf("Stress {} is available", &[&release.version]));
+                        notification.set_body(Some(tr("Click to see what is new and update.")));
+                        notification.set_default_action("app.show-update");
+                        application.send_notification(Some("update"), &notification);
+                    }
+                }
+                (Action::Nothing, Ok(release)) if is_newer(&release.tag) => {
+                    dlog!("Not telling the user about {} again yet (or skipped)", release.tag);
+                }
+                _ => {}
             }
         });
     }
@@ -521,6 +610,80 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const DAY: i64 = 86_400;
+    const NOW: i64 = 1_800_000_000;
+
+    fn notified(tag: &str, at: i64) -> Notified {
+        Notified { tag: tag.into(), at }
+    }
+
+    #[test]
+    fn reminds_about_a_new_tag() {
+        assert!(should_remind("v0.4.0", Some(&notified("v0.3.9", NOW - 60)), NOW, 7));
+    }
+
+    #[test]
+    fn same_tag_waits_for_the_interval() {
+        assert!(!should_remind("v0.4.0", Some(&notified("v0.4.0", NOW - DAY)), NOW, 7));
+        assert!(should_remind("v0.4.0", Some(&notified("v0.4.0", NOW - 7 * DAY)), NOW, 7));
+        assert!(should_remind("v0.4.0", Some(&notified("v0.4.0", NOW - DAY)), NOW, 1));
+    }
+
+    #[test]
+    fn interval_off_means_seven_days() {
+        let mut config = Config { auto_update_check: false, update_interval_days: 1, ..Default::default() };
+        config.update_notified = Some(notified("v9.0.0", NOW - 2 * DAY));
+        let found = || Found::Newest { tag: "v9.0.0".into(), newer: true };
+        assert_eq!(after_check(found(), false, &mut 0, &mut config, NOW), Action::Nothing);
+        config.update_notified = Some(notified("v9.0.0", NOW - 7 * DAY));
+        assert_eq!(after_check(found(), false, &mut 0, &mut config, NOW), Action::Offer);
+    }
+
+    #[test]
+    fn missing_or_damaged_time_reminds() {
+        assert!(should_remind("v0.4.0", None, NOW, 30));
+        assert!(should_remind("v0.4.0", Some(&notified("v0.4.0", 0)), NOW, 30));
+        assert!(should_remind("v0.4.0", Some(&notified("v0.4.0", NOW + DAY)), NOW, 30));
+        let config: Config = serde_json::from_str(r#"{"update_notified": "garbage", "cpu_limit": 80}"#).unwrap();
+        assert_eq!(config.update_notified, None);
+        assert_eq!(config.cpu_limit, 80.0);
+        let config: Config = serde_json::from_str(r#"{"cpu_limit": 80}"#).unwrap();
+        assert_eq!(config.update_notified, None);
+    }
+
+    #[test]
+    fn two_automatic_checks_a_day_tell_once() {
+        let mut config = Config { update_interval_days: 1, ..Default::default() };
+        let found = || Found::Newest { tag: "v9.0.0".into(), newer: true };
+        let mut failures = 0;
+        assert_eq!(after_check(found(), false, &mut failures, &mut config, NOW), Action::Offer);
+        assert_eq!(after_check(found(), false, &mut failures, &mut config, NOW + 3600), Action::Nothing);
+        // A manual check always shows it, and counts as telling.
+        assert_eq!(after_check(found(), true, &mut failures, &mut config, NOW + 7200), Action::Offer);
+        assert_eq!(after_check(found(), false, &mut failures, &mut config, NOW + DAY), Action::Nothing);
+        assert_eq!(after_check(found(), false, &mut failures, &mut config, NOW + 7200 + DAY), Action::Offer);
+        // A skipped version stays quiet.
+        config.skipped_version = Some("v9.0.0".into());
+        assert_eq!(after_check(found(), false, &mut failures, &mut config, NOW + 30 * DAY), Action::Nothing);
+    }
+
+    #[test]
+    fn failed_automatic_checks_retry_three_times() {
+        let mut config = Config::default();
+        let mut failures = 0;
+        let actions: Vec<Action> =
+            (0..5).map(|_| after_check(Found::Failed, false, &mut failures, &mut config, NOW)).collect();
+        use Action::*;
+        assert_eq!(actions, [RetryIn(120), RetryIn(600), RetryIn(1800), Nothing, Nothing]);
+        assert_eq!(config.last_update_check, 0);
+        // Success resets the count; a manual failure shows the error and does not retry.
+        after_check(Found::Newest { tag: "v0.0.1".into(), newer: false }, false, &mut failures, &mut config, NOW);
+        assert_eq!(failures, 0);
+        assert_eq!(after_check(Found::Failed, true, &mut failures, &mut config, NOW), ShowError);
+        assert_eq!(failures, 0);
+        assert_eq!(after_check(Found::Failed, false, &mut failures, &mut config, NOW), RetryIn(120));
+    }
 
     #[test]
     fn versions() {

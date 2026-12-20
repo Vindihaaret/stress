@@ -55,8 +55,30 @@ pub struct Config {
     pub last_update_check: i64,
     /// A release tag the user chose to skip.
     pub skipped_version: Option<String>,
+    /// The release the user was last told about, and when, so "Later" holds
+    /// until the update interval has passed. A damaged entry reads as none.
+    #[serde(deserialize_with = "lenient")]
+    pub update_notified: Option<Notified>,
     /// Write a debug log (see `debuglog.rs`).
     pub debug: bool,
+}
+
+/// A release the user was shown in the update dialog or a notification.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Notified {
+    pub tag: String,
+    /// Unix time.
+    pub at: i64,
+}
+
+/// Reads a field as `None` instead of failing the whole file when it is damaged.
+fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).ok())
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,6 +112,7 @@ impl Default for Config {
             check_on_start: false,
             last_update_check: 0,
             skipped_version: None,
+            update_notified: None,
             debug: false,
         }
     }
