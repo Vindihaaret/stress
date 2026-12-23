@@ -56,8 +56,10 @@ pub struct TestControls {
     updating: Cell<bool>,
 }
 
-fn scale_row(title: &str) -> (adw::ActionRow, gtk::Scale) {
+/// `name` is what a screen reader calls the slider.
+fn scale_row(title: &str, name: &str) -> (adw::ActionRow, gtk::Scale) {
     let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
+    scale.update_property(&[gtk::accessible::Property::Label(name)]);
     scale.set_draw_value(true);
     scale.set_value_pos(gtk::PositionType::Right);
     scale.set_format_value_func(|_, v| format!("{v:.0} %"));
@@ -362,7 +364,7 @@ impl TestControls {
         let right = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(16).hexpand(true).build();
 
         // The status: a large clock, Start/Stop and the last two minutes.
-        let hero = graph::card(14, "stress-hero-card");
+        let hero = graph::card(14);
         let top = gtk::Box::builder().spacing(12).build();
         let texts = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).build();
         let clock = BigValue::new("stress-huge");
@@ -377,6 +379,7 @@ impl TestControls {
         top.append(&chip.widget);
         hero.append(&top);
         let progress = gtk::ProgressBar::builder().css_classes(["stress-progress"]).build();
+        progress.update_property(&[gtk::accessible::Property::Label(tr("Test progress"))]);
         hero.append(&progress);
         let start = gtk::Button::builder().label(tr("Start")).css_classes(["stress-go", "suggested-action"]).build();
         hero.append(&start);
@@ -435,7 +438,7 @@ impl TestControls {
             ))
             .build();
         processor.append(&threads_row);
-        let (cpu_row, cpu_load) = scale_row(tr("Load"));
+        let (cpu_row, cpu_load) = scale_row(tr("Load"), tr("Processor load"));
         cpu_load.set_value(app_config.cpu_load as f64);
         processor.append(&cpu_row);
 
@@ -457,7 +460,7 @@ impl TestControls {
             graphics.append(&row);
             row
         });
-        let (gpu_load_row, gpu_load) = scale_row(tr("Load"));
+        let (gpu_load_row, gpu_load) = scale_row(tr("Load"), tr("Graphics card load"));
         gpu_load.set_value(app_config.gpu_load as f64);
         graphics.append(&gpu_load_row);
         graphics_section.set_visible(gpu.is_some());

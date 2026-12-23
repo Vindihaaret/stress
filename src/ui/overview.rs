@@ -89,6 +89,7 @@ impl PowerRow {
         bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_LOW));
         bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_HIGH));
         bar.remove_offset_value(Some(gtk::LEVEL_BAR_OFFSET_FULL));
+        bar.update_property(&[gtk::accessible::Property::Label(title)]);
         widget.append(&bar);
         let value = gtk::Label::builder().xalign(1.0).width_chars(6).css_classes(["heading", "stress-sub"]).build();
         widget.append(&value);
@@ -158,6 +159,7 @@ impl Overview {
         test_value.widget.set_halign(gtk::Align::Start);
         test_widget.append(&test_value.widget);
         let test_progress = gtk::ProgressBar::builder().css_classes(["stress-progress", "thin"]).build();
+        test_progress.update_property(&[gtk::accessible::Property::Label(tr("Test progress"))]);
         test_widget.append(&test_progress);
         let test_sub = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(12).css_classes(["caption", "dim-label", "stress-sub"]).build();
         test_widget.append(&test_sub);
@@ -184,7 +186,7 @@ impl Overview {
         content.append(&cards);
 
         // The temperature of the last 30 minutes.
-        let history_card = graph::card(8, "stress-history");
+        let history_card = graph::card(8);
         let mut legend = vec![("cpu", tr("Processor"))];
         if gpu.is_some() {
             legend.push(("gpu", tr("Graphics card")));
@@ -206,7 +208,7 @@ impl Overview {
         head.append(&power_link);
         power_card.append(&head);
         let summary = gtk::Box::builder().spacing(8).css_classes(["stress-summary"]).build();
-        let power_total = BigValue::new("stress-big");
+        let power_total = BigValue::new("stress-summary-value");
         power_total.widget.set_valign(gtk::Align::Center);
         summary.append(&power_total.widget);
         let power_total_sub = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["caption", "dim-label", "stress-sub"]).build();

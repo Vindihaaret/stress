@@ -39,7 +39,8 @@ and [Vifte](https://github.com/Vindihaaret/vifte).
 * **Claude integration (MCP)**, off by default: let Claude run and follow tests for you, for example to
   tune fan curves in Vifte.
 * **Updates from GitHub** inside the app, and a command line for scripts.
-* English and Norwegian user interface.
+* English and Norwegian user interface that follows the desktop's light or dark style, "Large Text" and high
+  contrast.
 
 *From Norway with Love ❤️*
 

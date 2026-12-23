@@ -518,6 +518,7 @@ impl App {
         status_top.append(&status_texts);
         status_box.append(&status_top);
         let status_progress = gtk::ProgressBar::builder().css_classes(["stress-progress", "thin"]).visible(false).build();
+        status_progress.update_property(&[gtk::accessible::Property::Label(tr("Test progress"))]);
         status_box.append(&status_progress);
         status_button.set_child(Some(&status_box));
         column.append(&status_button);

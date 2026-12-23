@@ -63,7 +63,7 @@ pub fn detail_row(list: &gtk::ListBox, title: &str) -> gtk::Label {
 
 /// A card with the temperature of the last 30 minutes.
 pub fn history_card(content: &gtk::Box, legend: &[(&str, &str)]) -> graph::HistoryGraph {
-    let card = graph::card(8, "stress-history");
+    let card = graph::card(8);
     card.append(&graph::graph_heading(tr("Temperature"), tr("last 30 minutes"), legend));
     let history = graph::HistoryGraph::new(180, crate::history::KEEP.as_secs_f64(), graph::minute_labels(&[30, 20, 10]));
     card.append(&history.area);

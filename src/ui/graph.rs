@@ -150,8 +150,8 @@ pub fn graph_heading(title: &str, period: &str, legend: &[(&str, &str)]) -> gtk:
 }
 
 /// A card: half-transparent in the glass, a normal Adwaita card otherwise.
-pub fn card(spacing: i32, class: &str) -> gtk::Box {
-    gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(spacing).hexpand(true).css_classes(["card", "stress-card", class]).build()
+pub fn card(spacing: i32) -> gtk::Box {
+    gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(spacing).hexpand(true).css_classes(["card", "stress-card"]).build()
 }
 
 /// "Controls ›": the link at the top right of the overview's cards.
@@ -167,6 +167,11 @@ pub fn link_button(label: &str) -> gtk::Button {
 #[allow(deprecated)] // lookup_color has no replacement that works with libadwaita 1.5.
 fn named_color(widget: &impl IsA<gtk::Widget>, name: &str, fallback: gdk::RGBA) -> gdk::RGBA {
     widget.as_ref().style_context().lookup_color(name).unwrap_or(fallback)
+}
+
+/// The desktop's text scale ("Large Text"), 1.0 as usual.
+fn text_scale(widget: &impl IsA<gtk::Widget>) -> f64 {
+    (f64::from(widget.as_ref().settings().gtk_xft_dpi()) / 1024.0 / 96.0).max(1.0)
 }
 
 const GREY: gdk::RGBA = gdk::RGBA::new(0.5, 0.5, 0.55, 1.0);
@@ -238,7 +243,9 @@ impl Sparkline {
     /// `min_span` is the least height of the vertical axis, so small wobbles
     /// stay small.
     pub fn new(tone: Tone, width: i32, height: i32, dot: bool, min_span: f64) -> Sparkline {
-        let area = gtk::DrawingArea::builder().content_width(width).content_height(height).valign(gtk::Align::Center).build();
+        let area = gtk::DrawingArea::builder().content_width(width).content_height(height).valign(gtk::Align::Center)
+            // The value stands beside it as text.
+            .accessible_role(gtk::AccessibleRole::Presentation).build();
         let points: Rc<RefCell<Points>> = Rc::default();
         let shared = points.clone();
         area.set_draw_func(move |area, cr, w, h| {
@@ -297,7 +304,8 @@ impl HistoryGraph {
     /// `span` is the seconds across the width; `x_labels` are spread evenly
     /// from the oldest to now.
     pub fn new(height: i32, span: f64, x_labels: Vec<String>) -> HistoryGraph {
-        let area = gtk::DrawingArea::builder().content_height(height).hexpand(true).build();
+        let area = gtk::DrawingArea::builder().content_height(height).hexpand(true).accessible_role(gtk::AccessibleRole::Img).build();
+        area.update_property(&[gtk::accessible::Property::Label(tr("Temperature graph"))]);
         let data: Rc<RefCell<GraphData>> = Rc::default();
         let shared = data.clone();
         area.set_draw_func(move |area, cr, w, h| {
@@ -322,10 +330,12 @@ pub fn minute_labels(steps: &[u32]) -> Vec<String> {
 fn draw_history(area: &gtk::DrawingArea, cr: &cairo::Context, w: f64, h: f64, data: &GraphData, span: f64, x_labels: &[String]) {
     let fg = named_color(area, "window_fg_color", gdk::RGBA::new(0.9, 0.9, 0.9, 1.0));
     let (fr, fgr, fb) = rgb(&fg);
-    let (ax, ay) = (PAD_L, PAD_T);
-    let (aw, ah) = ((w - PAD_L - PAD_R).max(1.0), (h - PAD_T - PAD_B).max(1.0));
+    let scale = text_scale(area);
+    let font = 11.0 * scale;
+    let (ax, ay) = (PAD_L * scale, PAD_T);
+    let (aw, ah) = ((w - ax - PAD_R).max(1.0), (h - PAD_T - PAD_B * scale).max(1.0));
     cr.select_font_face("Sans", cairo::FontSlant::Normal, cairo::FontWeight::Normal);
-    cr.set_font_size(11.0);
+    cr.set_font_size(font);
 
     let values: Vec<f64> = data.series.iter().flat_map(|(_, p)| p.iter().filter(|(ago, _)| *ago <= span).filter_map(|(_, v)| *v)).collect();
     // Whole tens with some room above and below, at least 30 °C tall, and
@@ -351,6 +361,8 @@ fn draw_history(area: &gtk::DrawingArea, cr: &cairo::Context, w: f64, h: f64, da
 
     // Grid and axis labels.
     cr.set_line_width(1.0);
+    // Every second line when large text would make the labels touch.
+    let step = if ah * 10.0 / (hi - lo) < font * 1.2 { 20.0 } else { 10.0 };
     let mut v = lo;
     while v <= hi + 0.01 {
         let y = px(span, v).1;
@@ -361,9 +373,9 @@ fn draw_history(area: &gtk::DrawingArea, cr: &cairo::Context, w: f64, h: f64, da
         cr.set_source_rgba(fr, fgr, fb, 0.6);
         let text = format!("{v:.0} °C");
         let width = cr.text_extents(&text).map_or(0.0, |e| e.width());
-        cr.move_to(ax - width - 8.0, y + 4.0);
+        cr.move_to(ax - width - 8.0, y + 4.0 * scale);
         let _ = cr.show_text(&text);
-        v += 10.0;
+        v += step;
     }
     let n = x_labels.len().max(2) as f64 - 1.0;
     for (i, text) in x_labels.iter().enumerate() {
@@ -380,13 +392,13 @@ fn draw_history(area: &gtk::DrawingArea, cr: &cairo::Context, w: f64, h: f64, da
         let width = cr.text_extents(text).map_or(0.0, |e| e.width());
         let tx = if i == 0 { ax } else if last { ax + aw - width } else { x - width / 2.0 };
         cr.set_source_rgba(fr, fgr, fb, 0.6);
-        cr.move_to(tx, ay + ah + 18.0);
+        cr.move_to(tx, ay + ah + 18.0 * scale);
         let _ = cr.show_text(text);
     }
 
     // The limit as a dashed red line with its value.
     if let Some(limit) = data.limit.filter(|l| (lo..=hi).contains(l)) {
-        let red = named_color(area, "stress_emergency", gdk::RGBA::new(0.88, 0.1, 0.14, 1.0));
+        let red = named_color(area, "stress_emergency_line", gdk::RGBA::new(0.88, 0.1, 0.14, 1.0));
         let (r, g, b) = rgb(&red);
         let y = px(span, limit).1;
         cr.set_source_rgba(r, g, b, 0.9);
@@ -399,7 +411,9 @@ fn draw_history(area: &gtk::DrawingArea, cr: &cairo::Context, w: f64, h: f64, da
         cr.select_font_face("Sans", cairo::FontSlant::Normal, cairo::FontWeight::Bold);
         let text = crate::i18n::trf("Stops at {}", &[&format!("{limit:.0} °C")]);
         let width = cr.text_extents(&text).map_or(0.0, |e| e.width());
-        cr.move_to(ax + aw - width - 4.0, y - 6.0);
+        // Under the line when there is no room above it.
+        let text_y = if y - 6.0 < font { y + font + 3.0 } else { y - 6.0 };
+        cr.move_to(ax + aw - width - 4.0, text_y);
         let _ = cr.show_text(&text);
     }
 

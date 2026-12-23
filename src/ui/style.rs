@@ -5,7 +5,8 @@
 //! Dialogs stay outside the glass and keep the plain, solid look.
 //!
 //! Only `@define-color`, `alpha()` and `mix()`: `var()` and `color-mix()` need
-//! a newer GTK than 4.14.
+//! a newer GTK than 4.14. Font sizes are in pt (1 px = 0.75 pt), so they follow
+//! "Large Text" on the desktop; px does not.
 
 use std::cell::RefCell;
 
@@ -35,14 +36,19 @@ const PALETTE: &[(&str, &str, &str)] = &[
     ("stress_warm", "#E5A50A", "#E5A50A"),
     ("stress_hot", "#E66100", "#E66100"),
     ("stress_emergency", "#E01B24", "#E01B24"),
+    // The limit line in the graphs and its text.
+    ("stress_emergency_line", "#FF7B7B", "#C01C28"),
+    // The symbol on green and yellow: white has a contrast of only about 2:1.
+    ("stress_status_fg", "#1D1D1F", "#1D1D1F"),
+    ("stress_claude", "#D97757", "#D97757"),
 ];
 
 const CSS: &str = r#"
 .reading { font-feature-settings: "tnum"; }
-.stress-big { font-size: 30px; font-weight: 700; letter-spacing: -0.8px; font-feature-settings: "tnum"; }
-.stress-huge { font-size: 46px; font-weight: 700; letter-spacing: -1.4px; font-feature-settings: "tnum"; }
-.stress-unit { font-size: 16px; font-weight: 600; }
-.stress-value { font-size: 15px; font-weight: 700; font-feature-settings: "tnum"; }
+.stress-big { font-size: 22.5pt; font-weight: 700; letter-spacing: -0.8px; font-feature-settings: "tnum"; }
+.stress-huge { font-size: 34.5pt; font-weight: 700; letter-spacing: -1.4px; font-feature-settings: "tnum"; }
+.stress-unit { font-size: 12pt; font-weight: 600; }
+.stress-value { font-size: 11.25pt; font-weight: 700; font-feature-settings: "tnum"; }
 .stress-sub { font-feature-settings: "tnum"; }
 
 /* Glass: only in the main window, and not in high contrast (then the class stress-glass is missing). */
@@ -72,8 +78,8 @@ const CSS: &str = r#"
 
 /* Page header and sidebar */
 .stress-page-header { min-height: 72px; }
-.stress-page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
-.stress-page-subtitle { font-size: 13px; }
+.stress-page-title { font-size: 19.5pt; font-weight: 800; letter-spacing: -0.6px; }
+.stress-page-subtitle { font-size: 9.75pt; }
 .stress-glass .stress-main .sidebar-pane, .stress-glass .stress-main .content-pane,
 .stress-glass .stress-main navigation-view > * { background: none; }
 .stress-glass .stress-sidebar { background-color: @stress_sidebar; box-shadow: inset -1px 0 @stress_line; }
@@ -88,20 +94,20 @@ const CSS: &str = r#"
 
 .stress-status { padding: 10px 12px; border-radius: 12px; }
 .stress-glass .stress-status { background-color: @stress_fill; }
-.stress-status-title { font-size: 12.5px; font-weight: 700; }
-.stress-status-icon { min-width: 26px; min-height: 26px; border-radius: 99px; color: white; background-color: @stress_calm; }
+.stress-status-title { font-size: 9.375pt; font-weight: 700; }
+.stress-status-icon { min-width: 26px; min-height: 26px; border-radius: 99px; color: @stress_status_fg; -gtk-icon-palette: warning @stress_status_fg; background-color: @stress_calm; }
 .stress-status-icon.warm, .stress-status-icon.running { background-color: @stress_warm; }
-.stress-status-icon.claude { background-color: #d97757; }
+.stress-status-icon.claude, .stress-status-icon.idle, .stress-status-icon.emergency, .stress-status-icon.stopped { color: white; -gtk-icon-palette: warning white; }
+.stress-status-icon.claude { background-color: @stress_claude; }
 .stress-status-icon.idle { background-color: @stress_neutral_surface; }
 .stress-status-icon.emergency, .stress-status-icon.stopped { background-color: @stress_emergency; }
 
 /* Cards */
-.stress-icon-surface { min-width: 24px; min-height: 24px; border-radius: 7px; color: white; background-color: #4A505C; }
+.stress-icon-surface { min-width: 24px; min-height: 24px; border-radius: 7px; color: white; background-color: @stress_neutral_surface; }
 .stress-icon-surface.small { min-width: 22px; min-height: 22px; }
-.stress-icon-surface.cpu { background-color: #34506E; }
-.stress-icon-surface.gpu { background-color: #9A6236; }
+.stress-icon-surface.cpu { background-color: @stress_cpu_surface; }
+.stress-icon-surface.gpu { background-color: @stress_gpu_surface; }
 .stress-icon-surface.accent { background-color: @accent_bg_color; color: @accent_fg_color; }
-.stress-glass .stress-icon-surface.neutral { background-color: @stress_neutral_surface; }
 .stress-card { padding: 14px 16px; }
 .stress-tile { padding: 14px 16px; min-width: 0; }
 .stress-bottom-card { padding: 14px 18px 8px 18px; }
@@ -118,10 +124,10 @@ const CSS: &str = r#"
 .stress-legend { min-width: 14px; min-height: 3px; border-radius: 99px; background-color: @stress_cpu; }
 .stress-legend.gpu { background-color: @stress_gpu; }
 .stress-legend.band { min-height: 10px; border-radius: 3px; background-color: @stress_selected; }
-.stress-legend.limit { background-color: @stress_emergency; }
+.stress-legend.limit { background-color: @stress_emergency_line; }
 .stress-summary { min-height: 54px; margin-top: 4px; border-bottom: 1px solid alpha(currentColor, 0.1); }
 .stress-glass .stress-summary { border-bottom-color: @stress_line; }
-.stress-summary-value { font-size: 26px; }
+.stress-summary-value { font-size: 19.5pt; font-weight: 700; letter-spacing: -0.8px; font-feature-settings: "tnum"; }
 .stress-summary .stress-status-icon { min-width: 24px; min-height: 24px; border-radius: 7px; }
 .stress-overview-row { min-height: 48px; }
 .stress-overview-rows > :not(:first-child) { border-top: 1px solid alpha(currentColor, 0.1); }
@@ -131,7 +137,7 @@ const CSS: &str = r#"
 .stress-glass .stress-power-row .stress-icon-surface { background-color: @stress_fill; color: @stress_neutral; }
 
 /* Lists */
-.stress-group-label { font-size: 14px; font-weight: 700; }
+.stress-group-label { font-size: 10.5pt; font-weight: 700; }
 .stress-list > row.stress-row { min-height: 56px; padding: 0 14px; }
 .stress-list > row.stress-detail-row { min-height: 44px; padding: 0 14px; }
 .stress-row-title { font-weight: 600; }
@@ -142,14 +148,14 @@ const CSS: &str = r#"
 .stress-glass .stress-list > row.activatable:hover { background-color: alpha(currentColor, 0.05); }
 
 /* Status words */
-.stress-chip { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background-color: alpha(@window_fg_color, 0.1); }
+.stress-chip { font-size: 8.25pt; font-weight: 700; padding: 1px 8px; border-radius: 99px; background-color: alpha(@window_fg_color, 0.1); }
 .stress-glass .stress-chip { background-color: @stress_fill; }
 .stress-dot { min-width: 7px; min-height: 7px; border-radius: 99px; background-color: @stress_calm; }
 .stress-dot.warm, .stress-dot.running { background-color: @stress_warm; }
 .stress-dot.hot { background-color: @stress_hot; }
 .stress-dot.stopped { background-color: @stress_emergency; }
 .stress-dot.idle { background-color: @stress_neutral_surface; }
-.stress-dot.claude { background-color: #d97757; }
+.stress-dot.claude { background-color: @stress_claude; }
 
 /* Bars: 6 px, fully round */
 .stress-card levelbar trough, .stress-card levelbar block { min-height: 6px; border-radius: 99px; }
@@ -163,18 +169,18 @@ const CSS: &str = r#"
 .stress-glass .stress-progress trough { background-color: @stress_track; }
 
 /* Load test */
-.stress-go { padding: 10px; border-radius: 12px; font-size: 15px; font-weight: 700; }
+.stress-go { padding: 10px; border-radius: 12px; font-size: 11.25pt; font-weight: 700; }
 .stress-glass .stress-stop { background-color: @stress_stop; color: @stress_stop_text; }
 .stress-glass .stress-stop:hover { background-color: mix(@stress_stop, @stress_stop_text, 0.12); }
 .stress-profile { padding: 9px 12px; border-radius: 12px; background-color: alpha(currentColor, 0.06); }
 .stress-glass .stress-profile { background-color: @stress_fill; }
 .stress-profile:hover { background-color: alpha(currentColor, 0.11); }
 .stress-profile:checked { background-color: @stress_selected; color: inherit; box-shadow: inset 0 0 0 1.5px @accent_bg_color; }
-.stress-profile-name { font-size: 13px; font-weight: 700; }
-.stress-profile-load { font-size: 11.5px; font-feature-settings: "tnum"; }
+.stress-profile-name { font-size: 9.75pt; font-weight: 700; }
+.stress-profile-load { font-size: 8.625pt; font-feature-settings: "tnum"; }
 .stress-glass .stress-profile-load { color: @stress_sub; }
 .stress-glass .stress-profile:checked .stress-profile-load { color: @stress_accent_text; }
-.stress-foot { font-size: 12px; }
+.stress-foot { font-size: 9pt; }
 
 /* Status cards in dialogs (preferences) */
 .status-hero {
@@ -184,12 +190,12 @@ const CSS: &str = r#"
   background-image: linear-gradient(115deg, alpha(@stress_calm, 0.18), alpha(currentColor, 0.04));
 }
 .status-hero.idle { background-image: linear-gradient(115deg, alpha(currentColor, 0.1), alpha(currentColor, 0.04)); }
-.status-hero.claude { background-image: linear-gradient(115deg, alpha(#d97757, 0.24), alpha(currentColor, 0.04)); }
+.status-hero.claude { background-image: linear-gradient(115deg, alpha(@stress_claude, 0.24), alpha(currentColor, 0.04)); }
 .status-hero-dot { min-width: 10px; min-height: 10px; border-radius: 99px; background-color: @stress_calm; }
 .status-hero.idle .status-hero-dot { background-color: alpha(currentColor, 0.5); }
-.status-hero.claude .status-hero-dot { background-color: #d97757; }
-.status-hero-title { font-size: 15px; font-weight: 700; }
-.status-hero-text { font-size: 13px; opacity: 0.75; font-feature-settings: "tnum"; }
+.status-hero.claude .status-hero-dot { background-color: @stress_claude; }
+.status-hero-title { font-size: 11.25pt; font-weight: 700; }
+.status-hero-text { font-size: 9.75pt; opacity: 0.75; font-feature-settings: "tnum"; }
 "#;
 
 thread_local! {
@@ -323,6 +329,36 @@ pub fn follow_style(root: &impl IsA<gtk::Widget>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn font_sizes_follow_large_text() {
+        for rule in CSS.split("font-size:").skip(1) {
+            let size = rule.split(';').next().unwrap().trim();
+            assert!(size.ends_with("pt"), "font-size: {size}");
+        }
+    }
+
+    /// The contrast between two palette colours like "#1D1D1F".
+    fn contrast(a: &str, b: &str) -> f64 {
+        let luminance = |hex: &str| {
+            let [r, g, b] = [1, 3, 5].map(|i| srgb_to_linear(f64::from(u8::from_str_radix(&hex[i..i + 2], 16).unwrap()) / 255.0));
+            0.2126 * r + 0.7152 * g + 0.0722 * b
+        };
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    #[test]
+    fn status_colours_have_contrast() {
+        let token = |name: &str| PALETTE.iter().find(|(n, _, _)| *n == name).map(|&(_, dark, light)| (dark, light)).unwrap();
+        for surface in ["stress_calm", "stress_warm"] {
+            assert!(contrast(token("stress_status_fg").0, token(surface).0) >= 4.5, "{surface}");
+        }
+        // The limit's text on a card: about #20242D in dark and #F7F8FA in light.
+        let (dark, light) = token("stress_emergency_line");
+        assert!(contrast(dark, "#20242D") >= 4.5);
+        assert!(contrast(light, "#F7F8FA") >= 4.5);
+    }
 
     #[test]
     fn standalone_matches_libadwaita() {

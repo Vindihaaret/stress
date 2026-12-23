@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Stress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:01+0100\n"
+"POT-Creation-Date: 2026-12-23 18:45+0100\n"
 "PO-Revision-Date: 2026-10-29 18:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -167,17 +167,17 @@ msgstr "Stress er allerede lagt til i Claude Code"
 msgid "Could not add it: {}"
 msgstr "Kunne ikke legge det til: {}"
 
-#: src/ui/devices.rs:67 src/ui/overview.rs:194 src/ui.rs:341 src/ui.rs:368
+#: src/ui/devices.rs:67 src/ui/overview.rs:196 src/ui.rs:341 src/ui.rs:368
 #: src/ui.rs:409
 msgid "Temperature"
 msgstr "Temperatur"
 
-#: src/ui/devices.rs:67 src/ui/overview.rs:194
+#: src/ui/devices.rs:67 src/ui/overview.rs:196
 msgid "last 30 minutes"
 msgstr "siste 30 minutter"
 
 #. Translators: the decimal separator.
-#: src/ui/devices.rs:121 src/ui.rs:282 src/ui.rs:1574 src/ui.rs:1575
+#: src/ui/devices.rs:121 src/ui.rs:282 src/ui.rs:1575 src/ui.rs:1576
 msgid "."
 msgstr ","
 
@@ -185,15 +185,19 @@ msgstr ","
 msgid "Last {} min: {} – {}"
 msgstr "Siste {} min: {} – {}"
 
-#: src/ui/graph.rs:317
+#: src/ui/graph.rs:308
+msgid "Temperature graph"
+msgstr "Temperaturgraf"
+
+#: src/ui/graph.rs:325
 msgid "−{} min"
 msgstr "−{} min"
 
-#: src/ui/graph.rs:318
+#: src/ui/graph.rs:326
 msgid "Now"
 msgstr "Nå"
 
-#: src/ui/graph.rs:400 src/ui.rs:940 src/ui.rs:990
+#: src/ui/graph.rs:412 src/ui.rs:941 src/ui.rs:991
 msgid "Stops at {}"
 msgstr "Stopper ved {}"
 
@@ -226,7 +230,7 @@ msgstr ""
 "regelen igjen i innstillingene, og den fjernes også når du avinstallerer "
 "Stress."
 
-#: src/ui/helpers.rs:44 src/ui.rs:1487
+#: src/ui/helpers.rs:44 src/ui.rs:1488
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -290,65 +294,69 @@ msgstr "Tilgangen til prosessorens effekt er fjernet."
 msgid "Could not remove the system helpers: {}"
 msgstr "Kunne ikke fjerne systemhjelperne: {}"
 
-#: src/ui/overview.rs:146 src/ui/overview.rs:188 src/ui/overview.rs:216
-#: src/ui.rs:429 src/ui.rs:968 src/ui.rs:1381 src/ui/test.rs:424
+#: src/ui/overview.rs:147 src/ui/overview.rs:190 src/ui/overview.rs:218
+#: src/ui.rs:429 src/ui.rs:969 src/ui.rs:1382 src/ui/test.rs:427
 msgid "Processor"
 msgstr "Prosessor"
 
-#: src/ui/overview.rs:147 src/ui/overview.rs:190 src/ui.rs:355 src/ui.rs:386
-#: src/ui.rs:430 src/ui.rs:971 src/ui.rs:1382 src/ui/test.rs:443
+#: src/ui/overview.rs:148 src/ui/overview.rs:192 src/ui.rs:355 src/ui.rs:386
+#: src/ui.rs:430 src/ui.rs:972 src/ui.rs:1383 src/ui/test.rs:446
 msgid "Graphics card"
 msgstr "Skjermkort"
 
-#: src/ui/overview.rs:153 src/ui.rs:428
+#: src/ui/overview.rs:154 src/ui.rs:428
 msgid "Load Test"
 msgstr "Lasttest"
 
-#: src/ui/overview.rs:192 src/ui.rs:338 src/ui.rs:357
+#: src/ui/overview.rs:162 src/ui.rs:521 src/ui/test.rs:382
+msgid "Test progress"
+msgstr "Framdrift i testen"
+
+#: src/ui/overview.rs:194 src/ui.rs:338 src/ui.rs:357
 msgid "Test"
 msgstr "Test"
 
-#: src/ui/overview.rs:193 src/ui.rs:338 src/ui.rs:358
+#: src/ui/overview.rs:195 src/ui.rs:338 src/ui.rs:358
 msgid "Limit"
 msgstr "Grense"
 
-#: src/ui/overview.rs:203 src/ui.rs:346 src/ui.rs:373 src/ui.rs:886
+#: src/ui/overview.rs:205 src/ui.rs:346 src/ui.rs:373 src/ui.rs:887
 msgid "Power"
 msgstr "Effekt"
 
-#: src/ui/overview.rs:204 src/ui.rs:433
+#: src/ui/overview.rs:206 src/ui.rs:433
 msgid "Power supply"
 msgstr "Strømforsyning"
 
-#: src/ui/overview.rs:224 src/ui.rs:402
+#: src/ui/overview.rs:226 src/ui.rs:402
 msgid "Rest of the computer"
 msgstr "Resten av maskinen"
 
-#: src/ui/overview.rs:225
+#: src/ui/overview.rs:227
 msgid "Motherboard, memory, disks and fans"
 msgstr "Hovedkort, minne, disker og vifter"
 
-#: src/ui/overview.rs:234
+#: src/ui/overview.rs:236
 msgid "Protection"
 msgstr "Beskyttelse"
 
-#: src/ui/overview.rs:235 src/ui.rs:459 src/ui.rs:525
+#: src/ui/overview.rs:237 src/ui.rs:459 src/ui.rs:526
 msgid "Preferences"
 msgstr "Innstillinger"
 
-#: src/ui/overview.rs:250 src/ui.rs:1389
+#: src/ui/overview.rs:252 src/ui.rs:1390
 msgid "Longest test"
 msgstr "Lengste test"
 
-#: src/ui/overview.rs:251 src/ui.rs:1390
+#: src/ui/overview.rs:253 src/ui.rs:1391
 msgid "Minutes. Also applies to tests started without a duration."
 msgstr "Minutter. Gjelder også tester som startes uten varighet."
 
-#: src/ui/overview.rs:253 src/ui.rs:1395
+#: src/ui/overview.rs:255 src/ui.rs:1396
 msgid "Stop when running on battery"
 msgstr "Stopp ved batteridrift"
 
-#: src/ui/overview.rs:254
+#: src/ui/overview.rs:256
 msgid "A test stops when the power goes"
 msgstr "Testen stopper hvis strømmen går"
 
@@ -380,15 +388,15 @@ msgstr "skrivebordet teller med"
 msgid "Fan"
 msgstr "Vifte"
 
-#: src/ui.rs:387 src/ui.rs:743
+#: src/ui.rs:387 src/ui.rs:744
 msgid "No graphics card found"
 msgstr "Fant ikke noe skjermkort"
 
-#: src/ui.rs:394 src/ui.rs:881
+#: src/ui.rs:394 src/ui.rs:882
 msgid "Output to the computer"
 msgstr "Levert til maskinen"
 
-#: src/ui.rs:397 src/ui.rs:876
+#: src/ui.rs:397 src/ui.rs:877
 msgid "From the wall"
 msgstr "Fra stikkontakten"
 
@@ -396,7 +404,7 @@ msgstr "Fra stikkontakten"
 msgid "estimated"
 msgstr "beregnet"
 
-#: src/ui.rs:398 src/ui.rs:878
+#: src/ui.rs:398 src/ui.rs:879
 msgid ""
 "Calculated from the efficiency class; the power supply does not measure it."
 msgstr ""
@@ -442,7 +450,7 @@ msgstr "Om Stress"
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/ui.rs:467 src/ui.rs:1002 src/ui/test.rs:334 src/ui/test.rs:381
+#: src/ui.rs:467 src/ui.rs:1003 src/ui/test.rs:336 src/ui/test.rs:384
 msgid "Start"
 msgstr "Start"
 
@@ -454,64 +462,64 @@ msgstr "Stresstest for CPU og GPU"
 msgid "Hardware"
 msgstr "Maskinvare"
 
-#: src/ui.rs:740
+#: src/ui.rs:741
 msgid "Temperatures and power right now"
 msgstr "Temperaturer og effekt akkurat nå"
 
-#: src/ui.rs:741
+#: src/ui.rs:742
 msgid "Choose a load; the test stops by itself at a limit"
 msgstr "Velg belastning; testen stopper av seg selv ved en grense"
 
-#: src/ui.rs:742
+#: src/ui.rs:743
 msgid "Temperature, utilization and power"
 msgstr "Temperatur, utnyttelse og effekt"
 
-#: src/ui.rs:744
+#: src/ui.rs:745
 msgid "Temperature, utilization, power and fan"
 msgstr "Temperatur, utnyttelse, effekt og vifte"
 
-#: src/ui.rs:745
+#: src/ui.rs:746
 msgid "The power supply updates its readings every few seconds."
 msgstr ""
 "Strømforsyningen oppdaterer målingene sine med noen sekunders mellomrom."
 
-#: src/ui.rs:877
+#: src/ui.rs:878
 msgid "Output {}"
 msgstr "Levert {}"
 
-#: src/ui.rs:887 src/ui.rs:903
+#: src/ui.rs:888 src/ui.rs:904
 msgid "Processor and graphics cards"
 msgstr "Prosessor og skjermkort"
 
-#: src/ui.rs:900
+#: src/ui.rs:901
 msgid "to the computer · ≈ {} from the wall"
 msgstr "levert til maskinen · ≈ {} fra stikkontakten"
 
-#: src/ui.rs:901
+#: src/ui.rs:902
 msgid "to the computer"
 msgstr "levert til maskinen"
 
-#: src/ui.rs:912 src/ui.rs:916
+#: src/ui.rs:913 src/ui.rs:917
 msgid "{} in use"
 msgstr "{} i bruk"
 
-#: src/ui.rs:929
+#: src/ui.rs:930
 msgid "Limit reached"
 msgstr "Grense nådd"
 
-#: src/ui.rs:931
+#: src/ui.rs:932
 msgid "Check Vifte"
 msgstr "Sjekk Vifte"
 
-#: src/ui.rs:933
+#: src/ui.rs:934
 msgid "All good"
 msgstr "Alt i orden"
 
-#: src/ui.rs:940 src/ui/test.rs:326
+#: src/ui.rs:941 src/ui/test.rs:328
 msgid "{} left"
 msgstr "{} igjen"
 
-#: src/ui.rs:946 src/ui.rs:1408
+#: src/ui.rs:947 src/ui.rs:1409
 msgid ""
 "Running. Tests also stop at {} °C, 5 °C below Vifte's emergency temperature, "
 "and whenever Vifte reports a problem."
@@ -519,11 +527,11 @@ msgstr ""
 "Kjører. Tester stopper også ved {} °C, 5 °C under Viftes nødtemperatur, og "
 "når Vifte melder om et problem."
 
-#: src/ui.rs:947 src/ui.rs:1409
+#: src/ui.rs:948 src/ui.rs:1410
 msgid "Running. Tests stop whenever Vifte reports a problem."
 msgstr "Kjører. Tester stopper når Vifte melder om et problem."
 
-#: src/ui.rs:952 src/ui.rs:1413
+#: src/ui.rs:953 src/ui.rs:1414
 msgid ""
 "Not running. When Vifte controls the fans, tests also respect its emergency "
 "temperature."
@@ -531,35 +539,35 @@ msgstr ""
 "Kjører ikke. Når Vifte styrer viftene, respekterer testene også "
 "nødtemperaturen dens."
 
-#: src/ui.rs:969 src/ui.rs:972
+#: src/ui.rs:970 src/ui.rs:973
 msgid "{} now"
 msgstr "{} nå"
 
-#: src/ui.rs:1002 src/ui/test.rs:334
+#: src/ui.rs:1003 src/ui/test.rs:336
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/ui.rs:1007 src/ui/test.rs:312
+#: src/ui.rs:1008 src/ui/test.rs:314
 msgid "Running"
 msgstr "Kjører"
 
-#: src/ui.rs:1007 src/ui.rs:1014
+#: src/ui.rs:1008 src/ui.rs:1015
 msgid "Stopped"
 msgstr "Stoppet"
 
-#: src/ui.rs:1011 src/ui/test.rs:325 src/ui/test.rs:427
+#: src/ui.rs:1012 src/ui/test.rs:327 src/ui/test.rs:430
 msgid "of {}"
 msgstr "av {}"
 
-#: src/ui.rs:1017 src/ui/test.rs:290
+#: src/ui.rs:1018 src/ui/test.rs:292
 msgid "Ready"
 msgstr "Klar"
 
-#: src/ui.rs:1067
+#: src/ui.rs:1068
 msgid "Stress is still running"
 msgstr "Stress kjører fortsatt"
 
-#: src/ui.rs:1068
+#: src/ui.rs:1069
 msgid ""
 "Stress is in the status icon, and a running test carries on. Quit from the "
 "icon."
@@ -567,15 +575,15 @@ msgstr ""
 "Stress ligger i statusikonet, og en pågående test fortsetter. Avslutt fra "
 "ikonet."
 
-#: src/ui.rs:1093
+#: src/ui.rs:1094
 msgid "Processor: {}"
 msgstr "Prosessor: {}"
 
-#: src/ui.rs:1100
+#: src/ui.rs:1101
 msgid "Power supply: {}"
 msgstr "Strømforsyning: {}"
 
-#: src/ui.rs:1147
+#: src/ui.rs:1148
 msgid ""
 "Put the processor and graphics card under controlled load and watch "
 "temperatures, fans and power use."
@@ -584,19 +592,19 @@ msgstr ""
 "vifter og strømforbruk."
 
 #. Translators: put your name(s) here to be credited in the About dialog.
-#: src/ui.rs:1156
+#: src/ui.rs:1157
 msgid "translator-credits"
 msgstr "Jan Ivar Sørensen"
 
-#: src/ui.rs:1167
+#: src/ui.rs:1168
 msgid "Troubleshooting"
 msgstr "Feilsøking"
 
-#: src/ui.rs:1169
+#: src/ui.rs:1170
 msgid "Debug log"
 msgstr "Feilsøkingslogg"
 
-#: src/ui.rs:1170
+#: src/ui.rs:1171
 msgid ""
 "Writes what Stress does to a log file: tests, readings, Claude's requests, "
 "updates and errors. Useful when something goes wrong. Logs are deleted after "
@@ -606,55 +614,55 @@ msgstr ""
 "Claude, oppdateringer og feil. Nyttig når noe går galt. Loggene slettes "
 "etter {} dager."
 
-#: src/ui.rs:1196
+#: src/ui.rs:1197
 msgid "Log files"
 msgstr "Loggfiler"
 
-#: src/ui.rs:1197
+#: src/ui.rs:1198
 msgid "Open Folder"
 msgstr "Åpne mappen"
 
-#: src/ui.rs:1198
+#: src/ui.rs:1199
 msgid "Copy Latest Log"
 msgstr "Kopier siste logg"
 
-#: src/ui.rs:1211
+#: src/ui.rs:1212
 msgid "No logs yet"
 msgstr "Ingen logger ennå"
 
-#: src/ui.rs:1220
+#: src/ui.rs:1221
 msgid "{} is copied"
 msgstr "{} er kopiert"
 
-#: src/ui.rs:1228
+#: src/ui.rs:1229
 msgid "General"
 msgstr "Generelt"
 
-#: src/ui.rs:1233
+#: src/ui.rs:1234
 msgid "Appearance"
 msgstr "Utseende"
 
-#: src/ui.rs:1236
+#: src/ui.rs:1237
 msgid "Style"
 msgstr "Stil"
 
-#: src/ui.rs:1242
+#: src/ui.rs:1243
 msgid "Colour follows temperature"
 msgstr "Fargen følger temperaturen"
 
-#: src/ui.rs:1243
+#: src/ui.rs:1244
 msgid "Soft window tint: cool when idle, warm under load"
 msgstr "Svak fargetone i vinduet: kjølig på tomgang, varm under last"
 
-#: src/ui.rs:1256
+#: src/ui.rs:1257
 msgid "Window"
 msgstr "Vindu"
 
-#: src/ui.rs:1259
+#: src/ui.rs:1260
 msgid "Keep in the status icon when the window is closed"
 msgstr "Behold i statusikonet når vinduet lukkes"
 
-#: src/ui.rs:1264
+#: src/ui.rs:1265
 msgid ""
 "Instead of quitting. A running test carries on, and the icon shows its "
 "temperature."
@@ -662,29 +670,29 @@ msgstr ""
 "I stedet for å avslutte. En pågående test fortsetter, og ikonet viser "
 "temperaturen."
 
-#: src/ui.rs:1266
+#: src/ui.rs:1267
 msgid "Needs a status icon area. On GNOME, install the AppIndicator extension."
 msgstr ""
 "Krever et område for statusikoner. På GNOME må du installere AppIndicator-"
 "utvidelsen."
 
-#: src/ui.rs:1278
+#: src/ui.rs:1279
 msgid "System default"
 msgstr "Systemstandard"
 
-#: src/ui.rs:1286 src/ui.rs:1290
+#: src/ui.rs:1287 src/ui.rs:1291
 msgid "Language"
 msgstr "Språk"
 
-#: src/ui.rs:1287
+#: src/ui.rs:1288
 msgid "“System default” uses the language of your desktop."
 msgstr "«Systemstandard» bruker språket på skrivebordet ditt."
 
-#: src/ui.rs:1303
+#: src/ui.rs:1304
 msgid "Uninstall Stress"
 msgstr "Avinstaller Stress"
 
-#: src/ui.rs:1304
+#: src/ui.rs:1305
 msgid ""
 "Removes the program, its menu entry and the helpers it installed, and "
 "optionally the settings."
@@ -692,47 +700,47 @@ msgstr ""
 "Fjerner programmet, menyoppføringen og hjelpeprogrammene det installerte, og "
 "eventuelt innstillingene."
 
-#: src/ui.rs:1307 src/ui.rs:1487
+#: src/ui.rs:1308 src/ui.rs:1488
 msgid "Uninstall"
 msgstr "Avinstaller"
 
-#: src/ui.rs:1354
+#: src/ui.rs:1355
 msgid "Safety"
 msgstr "Sikkerhet"
 
-#: src/ui.rs:1359
+#: src/ui.rs:1360
 msgid "Protection is active"
 msgstr "Beskyttelsen er aktiv"
 
-#: src/ui.rs:1366
+#: src/ui.rs:1367
 msgid "Tests stop at {} · longest test {} minutes"
 msgstr "Tester stopper ved {} · lengste test {} minutter"
 
-#: src/ui.rs:1370
+#: src/ui.rs:1371
 msgid "Temperature Limits"
 msgstr "Temperaturgrenser"
 
-#: src/ui.rs:1371
+#: src/ui.rs:1372
 msgid "A test stops by itself when a limit is reached."
 msgstr "En test stopper av seg selv når en grense nås."
 
-#: src/ui.rs:1381 src/ui.rs:1382
+#: src/ui.rs:1382 src/ui.rs:1383
 msgid "°C"
 msgstr "°C"
 
-#: src/ui.rs:1387
+#: src/ui.rs:1388
 msgid "Tests"
 msgstr "Tester"
 
-#: src/ui.rs:1403
+#: src/ui.rs:1404
 msgid "Fan Control"
 msgstr "Viftestyring"
 
-#: src/ui.rs:1474
+#: src/ui.rs:1475
 msgid "Uninstall Stress?"
 msgstr "Avinstallere Stress?"
 
-#: src/ui.rs:1475
+#: src/ui.rs:1476
 msgid ""
 "The program, its entry in the app menu and the helpers it installed will be "
 "removed."
@@ -740,36 +748,36 @@ msgstr ""
 "Programmet, oppføringen i programmenyen og hjelpeprogrammene det installerte "
 "blir fjernet."
 
-#: src/ui.rs:1477
+#: src/ui.rs:1478
 msgid "Also delete the settings"
 msgstr "Slett også innstillingene"
 
-#: src/ui.rs:1479
+#: src/ui.rs:1480
 msgid "Also remove the system helpers (needs the administrator password)"
 msgstr "Fjern også systemhjelperne (krever administratorpassordet)"
 
-#: src/ui.rs:1511
+#: src/ui.rs:1512
 msgid "Uninstalling failed: {}"
 msgstr "Avinstalleringen mislyktes: {}"
 
-#: src/ui.rs:1515
+#: src/ui.rs:1516
 msgid ""
 "Stress and all its settings have been removed. The window will now close."
 msgstr "Stress og alle innstillingene er fjernet. Vinduet lukkes nå."
 
-#: src/ui.rs:1517
+#: src/ui.rs:1518
 msgid "Stress has been removed. The window will now close."
 msgstr "Stress er fjernet. Vinduet lukkes nå."
 
-#: src/ui.rs:1519
+#: src/ui.rs:1520
 msgid "Uninstalled"
 msgstr "Avinstallert"
 
-#: src/ui.rs:1520 src/ui/update.rs:534
+#: src/ui.rs:1521 src/ui/update.rs:534
 msgid "Close"
 msgstr "Lukk"
 
-#: src/ui.rs:1534
+#: src/ui.rs:1535
 msgid "drives the screen"
 msgstr "styrer skjermen"
 
@@ -793,119 +801,127 @@ msgstr "Spill"
 msgid "Light load"
 msgstr "Lett last"
 
-#: src/ui/test.rs:79
+#: src/ui/test.rs:81
 msgid "Until stopped (at most {} min)"
 msgstr "Til den stoppes (maks {} min)"
 
-#: src/ui/test.rs:80
+#: src/ui/test.rs:82
 msgid "1 minute"
 msgstr "1 minutt"
 
-#: src/ui/test.rs:81
+#: src/ui/test.rs:83
 msgid "{} minutes"
 msgstr "{} minutter"
 
-#: src/ui/test.rs:98
+#: src/ui/test.rs:100
 msgid "Stopped after {}"
 msgstr "Stoppet etter {}"
 
-#: src/ui/test.rs:99
+#: src/ui/test.rs:101
 msgid "Finished after {}"
 msgstr "Ferdig etter {}"
 
-#: src/ui/test.rs:100
+#: src/ui/test.rs:102
 msgid "Stopped after {}: the processor reached {} °C"
 msgstr "Stoppet etter {}: prosessoren nådde {} °C"
 
-#: src/ui/test.rs:101
+#: src/ui/test.rs:103
 msgid "Stopped after {}: the graphics card reached {} °C"
 msgstr "Stoppet etter {}: skjermkortet nådde {} °C"
 
-#: src/ui/test.rs:102
+#: src/ui/test.rs:104
 msgid "Stopped after {}: the computer is running on battery"
 msgstr "Stoppet etter {}: maskinen går på batteri"
 
-#: src/ui/test.rs:103
+#: src/ui/test.rs:105
 msgid "Stopped after {}: the graphics card load ended unexpectedly"
 msgstr "Stoppet etter {}: lasten på skjermkortet stoppet uventet"
 
-#: src/ui/test.rs:104
+#: src/ui/test.rs:106
 msgid "Could not start: {}"
 msgstr "Kunne ikke starte: {}"
 
-#: src/ui/test.rs:105
+#: src/ui/test.rs:107
 msgid "Stopped after {}: Vifte switched to emergency mode"
 msgstr "Stoppet etter {}: Vifte gikk over i nødmodus"
 
-#: src/ui/test.rs:106
+#: src/ui/test.rs:108
 msgid "Stopped after {}: Vifte lost a fan curve's temperature sensor"
 msgstr "Stoppet etter {}: Vifte mistet temperatursensoren til en viftekurve"
 
-#: src/ui/test.rs:107
+#: src/ui/test.rs:109
 msgid "Stopped after {}: Vifte's fan control is paused"
 msgstr "Stoppet etter {}: Viftes viftestyring er satt på pause"
 
-#: src/ui/test.rs:108
+#: src/ui/test.rs:110
 msgid "Stopped after {}: the temperature readings stopped coming"
 msgstr "Stoppet etter {}: temperaturmålingene sluttet å komme"
 
-#: src/ui/test.rs:242
+#: src/ui/test.rs:244
 msgid "Choose a load for the processor or the graphics card first."
 msgstr "Velg først en last for prosessoren eller skjermkortet."
 
-#: src/ui/test.rs:290
+#: src/ui/test.rs:292
 msgid "Test stopped"
 msgstr "Testen stoppet"
 
-#: src/ui/test.rs:291
+#: src/ui/test.rs:293
 msgid "Choose a load and press Start"
 msgstr "Velg last og trykk Start"
 
-#: src/ui/test.rs:299 src/ui/update.rs:505
+#: src/ui/test.rs:301 src/ui/update.rs:505
 msgid "Starting…"
 msgstr "Starter …"
 
-#: src/ui/test.rs:312
+#: src/ui/test.rs:314
 msgid "Running, started by Claude"
 msgstr "Kjører, startet av Claude"
 
-#: src/ui/test.rs:313
+#: src/ui/test.rs:315
 msgid "{} of {}"
 msgstr "{} av {}"
 
-#: src/ui/test.rs:329
+#: src/ui/test.rs:331
 msgid "planned"
 msgstr "planlagt"
 
-#: src/ui/test.rs:403
+#: src/ui/test.rs:406
 msgid "Profile"
 msgstr "Profil"
 
-#: src/ui/test.rs:426
+#: src/ui/test.rs:429
 msgid "Processor threads"
 msgstr "Prosessortråder"
 
-#: src/ui/test.rs:438 src/ui/test.rs:460
+#: src/ui/test.rs:441 src/ui/test.rs:463
 msgid "Load"
 msgstr "Last"
 
-#: src/ui/test.rs:446
+#: src/ui/test.rs:441
+msgid "Processor load"
+msgstr "Prosessorlast"
+
+#: src/ui/test.rs:449
 msgid "None"
 msgstr "Ingen"
 
-#: src/ui/test.rs:453
+#: src/ui/test.rs:456
 msgid "Card"
 msgstr "Kort"
 
-#: src/ui/test.rs:466
+#: src/ui/test.rs:463
+msgid "Graphics card load"
+msgstr "Skjermkortlast"
+
+#: src/ui/test.rs:469
 msgid "Time"
 msgstr "Tid"
 
-#: src/ui/test.rs:470
+#: src/ui/test.rs:473
 msgid "Duration"
 msgstr "Varighet"
 
-#: src/ui/test.rs:475
+#: src/ui/test.rs:478
 msgid ""
 "Puts the chosen load on the processor and graphics card until the time is up "
 "or a limit is reached."
@@ -913,7 +929,7 @@ msgstr ""
 "Legger valgt last på prosessor og skjermkort til tiden er ute eller en "
 "grense nås."
 
-#: src/ui/test.rs:522 src/ui/test.rs:529
+#: src/ui/test.rs:525 src/ui/test.rs:532
 msgid "Custom"
 msgstr "Egendefinert"
 
