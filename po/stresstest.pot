@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Stress\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:11+0100\n"
+"POT-Creation-Date: 2026-12-23 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,7 +398,7 @@ msgid ""
 "processor and graphics cards."
 msgstr ""
 
-#: src/ui.rs:407 src/ui/update.rs:352
+#: src/ui.rs:407 src/ui/update.rs:521
 msgid "Details"
 msgstr ""
 
@@ -733,7 +733,7 @@ msgstr ""
 msgid "Uninstalled"
 msgstr ""
 
-#: src/ui.rs:1520 src/ui/update.rs:365
+#: src/ui.rs:1520 src/ui/update.rs:534
 msgid "Close"
 msgstr ""
 
@@ -829,7 +829,7 @@ msgstr ""
 msgid "Choose a load and press Start"
 msgstr ""
 
-#: src/ui/test.rs:299 src/ui/update.rs:336
+#: src/ui/test.rs:299 src/ui/update.rs:505
 msgid "Starting…"
 msgstr ""
 
@@ -883,138 +883,138 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: src/ui/update.rs:231
+#: src/ui/update.rs:402
 msgid "Could not check for updates"
 msgstr ""
 
-#: src/ui/update.rs:231 src/ui/update.rs:380
+#: src/ui/update.rs:402 src/ui/update.rs:549
 msgid "Error: {}"
 msgstr ""
 
-#: src/ui/update.rs:245
+#: src/ui/update.rs:409
 msgid "Stress is up to date"
 msgstr ""
 
-#: src/ui/update.rs:246
+#: src/ui/update.rs:410
 msgid "You have the newest version ({})."
 msgstr ""
 
-#: src/ui/update.rs:259 src/ui/update.rs:280
+#: src/ui/update.rs:417 src/ui/update.rs:444
 msgid "Stress {} is available"
 msgstr ""
 
-#: src/ui/update.rs:260
+#: src/ui/update.rs:418
 msgid "Click to see what is new and update."
 msgstr ""
 
-#: src/ui/update.rs:269
+#: src/ui/update.rs:433
 msgid "OK"
 msgstr ""
 
-#: src/ui/update.rs:275
+#: src/ui/update.rs:439
 msgid "You have version {}."
 msgstr ""
 
-#: src/ui/update.rs:278
+#: src/ui/update.rs:442
 msgid ""
 "Stress runs from a source folder. Update it with “git pull” and run "
 "install.sh."
 msgstr ""
 
-#: src/ui/update.rs:302
+#: src/ui/update.rs:466
 msgid "Skip This Version"
 msgstr ""
 
-#: src/ui/update.rs:303 src/ui/update.rs:424
+#: src/ui/update.rs:467 src/ui/update.rs:593
 msgid "Later"
 msgstr ""
 
-#: src/ui/update.rs:305
+#: src/ui/update.rs:469
 msgid "Update Now"
 msgstr ""
 
-#: src/ui/update.rs:309
+#: src/ui/update.rs:473
 msgid "Open GitHub"
 msgstr ""
 
-#: src/ui/update.rs:331
+#: src/ui/update.rs:500
 msgid "Updating to Stress {}"
 msgstr ""
 
-#: src/ui/update.rs:332
+#: src/ui/update.rs:501
 msgid ""
 "Downloading and installing the new version. If it has to be built on this "
 "computer, this takes a few minutes."
 msgstr ""
 
-#: src/ui/update.rs:380 src/ui/update.rs:412
+#: src/ui/update.rs:549 src/ui/update.rs:581
 msgid "The update failed"
 msgstr ""
 
-#: src/ui/update.rs:413
+#: src/ui/update.rs:582
 msgid "Stress was not changed. See the details below."
 msgstr ""
 
-#: src/ui/update.rs:421
+#: src/ui/update.rs:590
 msgid "Stress {} is installed"
 msgstr ""
 
-#: src/ui/update.rs:422
+#: src/ui/update.rs:591
 msgid "Restart Stress to use the new version."
 msgstr ""
 
-#: src/ui/update.rs:424
+#: src/ui/update.rs:593
 msgid "Restart Now"
 msgstr ""
 
-#: src/ui/update.rs:455
+#: src/ui/update.rs:624
 msgid "Updates"
 msgstr ""
 
-#: src/ui/update.rs:457
+#: src/ui/update.rs:626
 msgid "Check when Stress starts"
 msgstr ""
 
-#: src/ui/update.rs:458
+#: src/ui/update.rs:627
 msgid "Looks on GitHub each time Stress is opened"
 msgstr ""
 
-#: src/ui/update.rs:462
+#: src/ui/update.rs:631
 msgid "Check for updates automatically"
 msgstr ""
 
-#: src/ui/update.rs:463
+#: src/ui/update.rs:632
 msgid "Regularly while Stress runs, from GitHub"
 msgstr ""
 
-#: src/ui/update.rs:466
+#: src/ui/update.rs:635
 msgid "Every day"
 msgstr ""
 
-#: src/ui/update.rs:466
+#: src/ui/update.rs:635
 msgid "Every week"
 msgstr ""
 
-#: src/ui/update.rs:466
+#: src/ui/update.rs:635
 msgid "Every month"
 msgstr ""
 
-#: src/ui/update.rs:469
+#: src/ui/update.rs:638
 msgid "How often"
 msgstr ""
 
-#: src/ui/update.rs:479
+#: src/ui/update.rs:648
 msgid "never"
 msgstr ""
 
-#: src/ui/update.rs:481
+#: src/ui/update.rs:650
 msgid "Check for updates now"
 msgstr ""
 
-#: src/ui/update.rs:482
+#: src/ui/update.rs:651
 msgid "Version {} · last checked: {}"
 msgstr ""
 
-#: src/ui/update.rs:484
+#: src/ui/update.rs:653
 msgid "Check"
 msgstr ""

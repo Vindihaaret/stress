@@ -88,6 +88,70 @@ thread_local! {
     static CHECKING: Cell<bool> = const { Cell::new(false) };
     /// Automatic checks that failed in a row.
     static FAILURES: Cell<u32> = const { Cell::new(0) };
+    /// The settings behind the automatic check that is running or waiting.
+    static WANTED: Cell<Wanted> = const { Cell::new(Wanted { at_start: false, regular: false }) };
+    /// The one retry that is waiting, if any.
+    static RETRY: RefCell<Option<glib::SourceId>> = const { RefCell::new(None) };
+}
+
+/// Which settings asked for an automatic check.
+#[derive(Clone, Copy, Default)]
+struct Wanted {
+    at_start: bool,
+    regular: bool,
+}
+
+impl Wanted {
+    fn and(self, other: Wanted) -> Wanted {
+        Wanted { at_start: self.at_start || other.at_start, regular: self.regular || other.regular }
+    }
+
+    /// Whether a setting that asked for the check is still on.
+    fn still_on(self, config: &Config) -> bool {
+        self.at_start && config.check_on_start || self.regular && config.auto_update_check
+    }
+}
+
+/// Whether the regular check is due: the interval has passed since the last
+/// check, or a "Later" has run out and nothing has been checked since then.
+fn check_due(config: &Config, now: i64) -> bool {
+    if !config.auto_update_check {
+        return false;
+    }
+    let interval = i64::from(config.update_interval_days) * 86_400;
+    let reminder_due = config.update_notified.as_ref().is_some_and(|n| {
+        let remind_at = n.at.saturating_add(interval);
+        n.at > 0 && now >= remind_at && config.last_update_check < remind_at
+    });
+    reminder_due || now - config.last_update_check >= interval
+}
+
+fn unix_now() -> i64 {
+    glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0)
+}
+
+fn cancel_retry() {
+    if let Some(waiting) = RETRY.with(|r| r.borrow_mut().take()) {
+        waiting.remove();
+    }
+}
+
+/// Sets the timer for the next automatic attempt, in place of any other.
+fn schedule_retry(seconds: u64) {
+    cancel_retry();
+    let timer = glib::timeout_add_local_once(Duration::from_secs(seconds), || {
+        RETRY.with(|r| r.borrow_mut().take());
+        let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) else { return };
+        // The user may have turned the checks off while this waited.
+        if WANTED.with(Cell::get).still_on(&app.config.borrow()) {
+            app.check_automatically(Wanted::default());
+        } else {
+            dlog!("Update check: no retry, the setting is now off");
+            WANTED.with(Cell::take);
+            FAILURES.with(|f| f.set(0));
+        }
+    });
+    RETRY.with(|r| *r.borrow_mut() = Some(timer));
 }
 
 /// The seconds to wait before trying again after `failures` automatic checks
@@ -245,9 +309,12 @@ pub fn start_auto_checks(application: &adw::Application) {
     let show = gio::ActionEntry::builder("show-update")
         .activate(|_: &adw::Application, _, _| {
             let release = LATEST.with(|latest| latest.borrow().clone());
-            if let (Some(app), Some(release)) = (CURRENT.with(|c| c.borrow().upgrade()), release) {
-                app.window.present();
-                app.show_update_dialog(release);
+            let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) else { return };
+            app.window.present();
+            match release {
+                Some(release) => app.show_update_dialog(release),
+                // The notification is from before Stress was restarted.
+                None => app.check_for_updates(true),
             }
         })
         .build();
@@ -261,7 +328,7 @@ pub fn start_auto_checks(application: &adw::Application) {
         if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
             if app.config.borrow().check_on_start {
                 dlog!("Update check at start");
-                app.check_for_updates(false);
+                app.check_automatically(Wanted { at_start: true, regular: false });
             }
         }
     });
@@ -270,19 +337,28 @@ pub fn start_auto_checks(application: &adw::Application) {
 
 fn auto_tick() {
     if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
-        let config = app.config.borrow();
-        let interval = i64::from(config.update_interval_days) * 24 * 3600;
-        let due = config.auto_update_check
-            && glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0) - config.last_update_check >= interval;
-        drop(config);
+        let due = check_due(&app.config.borrow(), unix_now());
         if due {
-            app.check_for_updates(false);
+            app.check_automatically(Wanted { at_start: false, regular: true });
         }
     }
     glib::timeout_add_local_once(RECHECK_EVERY, auto_tick);
 }
 
 impl App {
+    /// An automatic check. It joins a retry that is already waiting, and comes
+    /// back later when a manual check is running.
+    fn check_automatically(self: &Rc<Self>, wanted: Wanted) {
+        WANTED.with(|w| w.set(w.get().and(wanted)));
+        if RETRY.with(|r| r.borrow().is_some()) {
+            return;
+        }
+        if CHECKING.with(Cell::get) {
+            return schedule_retry(RETRY_AFTER[0]);
+        }
+        self.check_for_updates(false);
+    }
+
     pub(super) fn check_for_updates(self: &Rc<Self>, manual: bool) {
         if CHECKING.with(|c| c.replace(true)) {
             return;
@@ -302,7 +378,7 @@ impl App {
                     Found::Failed
                 }
             };
-            let now = glib::DateTime::now_utc().map(|now| now.to_unix()).unwrap_or(0);
+            let now = unix_now();
             let mut failures = FAILURES.with(Cell::get);
             let action = {
                 let mut config = app.config.borrow_mut();
@@ -313,21 +389,21 @@ impl App {
                 action
             };
             FAILURES.with(|f| f.set(failures));
+            if let Ok(release) = &result {
+                cancel_retry();
+                WANTED.with(Cell::take);
+                // Also when the user is not told now: an earlier notification may still be there to click.
+                if is_newer(&release.tag) {
+                    LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
+                }
+            }
             match (action, result) {
                 (Action::ShowError, Err(err)) => {
                     app.update_message(tr("Could not check for updates"), &trf("Error: {}", &[&err]));
                 }
                 (Action::RetryIn(seconds), _) => {
                     dlog!("Update check failed, retry {failures} in {seconds} s");
-                    glib::timeout_add_local_once(Duration::from_secs(seconds), || {
-                        // Not when another check has succeeded in the meantime.
-                        if FAILURES.with(Cell::get) == 0 {
-                            return;
-                        }
-                        if let Some(app) = CURRENT.with(|c| c.borrow().upgrade()) {
-                            app.check_for_updates(false);
-                        }
-                    });
+                    schedule_retry(seconds);
                 }
                 (Action::UpToDate, _) => app.update_message(
                     tr("Stress is up to date"),
@@ -335,7 +411,6 @@ impl App {
                 ),
                 (Action::Offer, Ok(release)) => {
                     dlog!("Telling the user about {}", release.tag);
-                    LATEST.with(|latest| *latest.borrow_mut() = Some(release.clone()));
                     if manual || app.window.is_visible() {
                         app.show_update_dialog(release);
                     } else if let Some(application) = app.window.application() {
@@ -408,7 +483,12 @@ impl App {
                     app.config.borrow().save();
                 }
                 "open" => gtk::UriLauncher::new(&release.url).launch(Some(&app.window), None::<&gio::Cancellable>, |_| {}),
-                "update" => app.install_update(&release),
+                "update" => {
+                    // Not a "Later": if the update fails, the next check offers it again.
+                    app.config.borrow_mut().update_notified = None;
+                    app.config.borrow().save();
+                    app.install_update(&release);
+                }
                 _ => {}
             }
         });
@@ -683,6 +763,42 @@ mod tests {
         assert_eq!(after_check(Found::Failed, true, &mut failures, &mut config, NOW), ShowError);
         assert_eq!(failures, 0);
         assert_eq!(after_check(Found::Failed, false, &mut failures, &mut config, NOW), RetryIn(120));
+    }
+
+    #[test]
+    fn regular_check_is_due_after_the_interval() {
+        let mut config = Config { update_interval_days: 7, last_update_check: NOW - 6 * DAY, ..Default::default() };
+        assert!(!check_due(&config, NOW));
+        assert!(check_due(&config, NOW + DAY));
+        config.auto_update_check = false;
+        assert!(!check_due(&config, NOW + DAY));
+    }
+
+    #[test]
+    fn a_silent_check_does_not_postpone_the_reminder() {
+        // "Later" 30 days ago, and a silent check at start yesterday.
+        let mut config = Config { update_interval_days: 30, last_update_check: NOW - DAY, ..Default::default() };
+        config.update_notified = Some(notified("v9.0.0", NOW - 30 * DAY));
+        assert!(check_due(&config, NOW));
+        assert!(!check_due(&config, NOW - 60));
+        // One check is enough, also when it stays silent because the version is skipped.
+        config.skipped_version = Some("v9.0.0".into());
+        let found = Found::Newest { tag: "v9.0.0".into(), newer: true };
+        assert_eq!(after_check(found, false, &mut 0, &mut config, NOW), Action::Nothing);
+        assert!(!check_due(&config, NOW + 3600));
+    }
+
+    #[test]
+    fn a_retry_needs_its_setting() {
+        let at_start = Wanted { at_start: true, regular: false };
+        let regular = Wanted { at_start: false, regular: true };
+        let mut config = Config { check_on_start: false, auto_update_check: true, ..Default::default() };
+        assert!(!at_start.still_on(&config));
+        assert!(regular.still_on(&config));
+        assert!(at_start.and(regular).still_on(&config));
+        config.auto_update_check = false;
+        assert!(!at_start.and(regular).still_on(&config));
+        assert!(!Wanted::default().still_on(&Config { check_on_start: true, ..Default::default() }));
     }
 
     #[test]
